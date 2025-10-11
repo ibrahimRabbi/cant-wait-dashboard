@@ -1,45 +1,63 @@
-import { Checkbox } from "antd";
+import { Button, Checkbox } from "antd";
 import ModalComponent from "../../components/ui/ModalComponent";
 import Swal from "sweetalert2";
+import { useNavigate, useParams } from "react-router";
+import { useChangeStatusMutation, useDeletedUserMutation, useGetAllUserQuery, useGetSingleUserQuery } from "../../redux/features/user/userApi";
+ 
 
 
-const userProfile = {
-    name: "Sarah Ali",
-    email: "example@gmail.com",
-    phoneNumber: "+1 (232)123-234",
-    gender: "Female",
-    age: 25,
-    denomination: "Islam",
-    ethnicity: "Mixed Race",
-    location: "Munich, Bavaria, Germany, Europe",
-    education: "Graduate, from USA University",
-    occupation: "Farming",
-    maritalStatus: "Single",
-    kids: "No",
-    interests: ["Travel", "Cinema", "Religious", "Cars"],
-    premiumStatus: false,
-    description:
-        "Find your perfect match with our dating app! Connect, chat, and build meaningful relationships with like-minded people. Swipe, match, and start your love story today! Find your perfect match with our dating app! Connect, chat, and build meaningful relationships with like-minded people. Swipe, match, and start your love story today!",
-    activityLog: [
-        { date: "Today at 2:34 PM", activity: "Updated Profile Photo" },
-        { date: "Yesterday at 2:34 PM", activity: "Changed Location to New York City" },
-        { date: "3 Days ago", activity: "Update Interest" },
-    ],
-    profileImage: "https://i.ibb.co.com/Q3JFV7P6/Frame-43.png",
-    proofOfIdentity: [
-        "https://i.ibb.co.com/x8qZpn46/Frame-1984077831.png",
-        "https://i.ibb.co.com/x8qZpn46/Frame-1984077831.png",
-    ],
-};
 
 export default function ProfileVerificationPage() {
 
     // const [isOpen,setIsOpen] = useState(false)
-    const onChange = e => {
-        console.log(`checked = ${e.target.checked}`);
-    };
+    const { id } = useParams()
+    const { data, isLoading } = useGetSingleUserQuery(id)
+    const [deleted] = useDeletedUserMutation()
+    const [change] = useChangeStatusMutation()
+    const {refetch} = useGetAllUserQuery()
+    const navigate = useNavigate()
+
+
+
+
+
+    // const onChange = e => {
+    //     console.log(`checked = ${e.target.checked}`);
+    // };
+
+
+    if (isLoading) {
+        return <h1>Loading...</h1>
+    }
 
     const approvedHandler = () => {
+        Swal.fire({
+            title: "Approve User",
+            text: "Would you like to Approve this user?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Yes, Approve!"
+        }).then( async (result) => {
+            if (result.isConfirmed) {
+                const deleting = await change({id:id, data:{status:'approved'}}).unwrap()
+                if (deleting.status === 200) {
+                     Swal.fire({
+                    title: "Approved",
+                    text: "this user Has been Approved Successfully",
+                    icon: "success"
+                });
+                    refetch()
+                    navigate('/')
+                }
+               
+            }
+        });
+    }
+
+
+    const removeUserHandler = async () => {
         Swal.fire({
             title: "Remove User",
             text: "Are you sure to want remove this user?",
@@ -47,19 +65,26 @@ export default function ProfileVerificationPage() {
             showCancelButton: true,
             confirmButtonColor: "#3085d6",
             cancelButtonColor: "#d33",
-            confirmButtonText: "Yes, delete it!"
-        }).then((result) => {
+            confirmButtonText: "Yes, remove it!"
+        }).then(async (result) => {
             if (result.isConfirmed) {
-                Swal.fire({
-                    title: "Deleted!",
-                    text: "Your file has been deleted.",
-                    icon: "success"
-                });
+                const deleting = await deleted(id).unwrap()
+                if (deleting.status === 200) {
+                    Swal.fire({
+                        title: "Deleted!",
+                        text: "this user has been deleted.",
+                        icon: "success"
+                    });
+                    refetch()
+                    navigate('/')
+                }
             }
         });
     }
 
-
+    const cencelHandler = ()=>{
+        navigate('/')
+    }
 
 
 
@@ -70,17 +95,17 @@ export default function ProfileVerificationPage() {
             {/* Left Section - Profile */}
             <div className="w-[50%] p-4">
                 <img
-                    src={userProfile.profileImage}
-                    alt={userProfile.name}
+                    src={data?.data?.profile}
+                    alt={data?.data?.name}
                     className="rounded-lg w-full"
                 />
-                <h2 className="mt-4 text-lg font-semibold">{userProfile.name}</h2>
+                <h2 className="mt-4 text-lg font-semibold">{data?.data?.name}</h2>
 
                 {/* Description */}
-                <p className="text-gray-600 text-sm mt-2">{userProfile.description}</p>
+                <p className="text-gray-600 text-sm mt-2">{data?.data?.bio}</p>
 
                 {/* Activity Log */}
-                <div className="mt-4">
+                {/* <div className="mt-4">
                     <h3 className="font-semibold">Activity Log</h3>
                     <ul className="mt-2 space-y-1 text-sm">
                         {userProfile.activityLog.map((log, i) => (
@@ -89,7 +114,7 @@ export default function ProfileVerificationPage() {
                             </li>
                         ))}
                     </ul>
-                </div>
+                </div> */}
             </div>
 
             {/* Right Section - Info & Verification */}
@@ -98,18 +123,17 @@ export default function ProfileVerificationPage() {
                     {/* User Details */}
                     <div className="space-y-4">
                         {Object.entries({
-                            Name: userProfile.name,
-                            Email: userProfile.email,
-                            "Phone Number": userProfile.phoneNumber,
-                            Gender: userProfile.gender,
-                            Age: userProfile.age,
-                            Denomination: userProfile.denomination,
-                            Ethnicity: userProfile.ethnicity,
-                            Location: userProfile.location,
-                            Education: userProfile.education,
-                            Occupation: userProfile.occupation,
-                            "Marital Status": userProfile.maritalStatus,
-                            Kids: userProfile.kids,
+                            Name: data?.data?.name,
+                            Email: data?.data?.email,
+                            Gender: data?.data?.gender,
+                            Age: data?.data?.age,
+                            Denomination: data?.data?.denomination,
+                            Ethnicity: data?.data?.ethnicity,
+                            Location: data?.data?.country,
+                            Education: data?.data?.education,
+                            Occupation: data?.data?.occupation,
+                            "Marital Status": data?.data?.marital_status,
+                            Kids: data?.data?.children,
                         }).map(([label, value]) => (
                             <div key={label} className="text-sm">
                                 <p className="font-semibold text-base">{label}: </p>
@@ -120,7 +144,7 @@ export default function ProfileVerificationPage() {
                         {/* Interests */}
                         <div className="mt-3">
                             <p className="font-semibold">Interest: </p>
-                            {userProfile.interests.map((interest, i) => (
+                            {data?.data?.hobby?.map((interest, i) => (
                                 <span
                                     key={i}
                                     className="inline-block rounded-2xl bg-gray-200 px-2 py-1 text-xs mr-2"
@@ -135,25 +159,31 @@ export default function ProfileVerificationPage() {
                     <div>
                         <h3 className="text-xl font-semibold">Proof Of Identity</h3>
                         <div className="mt-2 space-y-3">
-                            {userProfile.proofOfIdentity.map((img, i) => (
-                                <img
-                                    key={i}
-                                    src={img}
-                                    alt={`Proof ${i + 1}`}
-                                    width={486}
-                                    height={304}
-                                    className="rounded-lg border"
-                                />
-                            ))}
+                            {/* {data?.data?.document.map((img, i) => ( */}
+                            <img
+                                // key={i}
+                                src={data?.data?.document}
+                                // alt={`Proof ${i + 1}`}
+                                width={486}
+                                height={304}
+                                className="rounded-lg border"
+                            />
+                            {/* ))} */}
                         </div>
-                        <Checkbox style={{ marginTop: '16px' }} onChange={onChange}>Remove info after verification done</Checkbox>
-                        <div className="mt-6 flex gap-4">
-                            <button onClick={() => approvedHandler(true)} className="bg-[#C27F30] text-white px-8 py-2 rounded hover:bg-[#a3661f]">
-                                Approve
-                            </button>
-                            <button className="border px-8 py-2 rounded hover:bg-gray-100">
-                                Decline
-                            </button>
+                        <div>
+                            {
+                                data?.data?.status === 'pending' ? <div>
+                                    {/* <Checkbox style={{ marginTop: '16px' }} onChange={onChange}>Remove info after verification done</Checkbox> */}
+                                    <div className="mt-6 flex gap-4">
+                                        <button onClick={approvedHandler} className="bg-[#C27F30] cursor-pointer text-white px-8 py-2 rounded hover:bg-[#a3661f]">
+                                            Approve
+                                        </button>
+                                        <button onClick={cencelHandler} className="border px-8 py-2 cursor-pointer rounded hover:bg-gray-100">
+                                            Cencel
+                                        </button>
+                                    </div>
+                                </div> : <Button onClick={removeUserHandler} style={{ backgroundColor: 'red', color: 'white', marginTop: '15px' }}>Remove User</Button>
+                            }
                         </div>
                     </div>
                 </div>

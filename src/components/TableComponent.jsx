@@ -1,107 +1,95 @@
-import { Button, Table } from 'antd';
-import React from 'react';
-import { BsTelephone, BsThreeDots } from 'react-icons/bs';
-import { TfiEmail } from 'react-icons/tfi';
-import { Link } from 'react-router';
+// import React from 'react';
+// import { Button, Pagination, Table, Tag } from 'antd';
+// import { Link, useNavigate } from 'react-router';
+// import { Trash2 } from 'lucide-react';
+// import Swal from 'sweetalert2';
+// import { useDeletedUserMutation, useGetAllUserQuery } from '../redux/features/user/userApi';
+// import toast from 'react-hot-toast';
 
-const data = [
-    {
-        key: '1',
-        name: 'John Doe',
-        email: 'john.doe@example.com',
-        phone: '+1 555-123-4567',
-        createdAt: '2025-01-15',
-        role: 'Premium'
-    },
-    {
-        key: '2',
-        name: 'Sarah Smith',
-        email: 'sarah.smith@example.com',
-        phone: '+44 7700 900123',
-        createdAt: '2025-02-01',
-        role: 'Free'
-    },
-    {
-        key: '3',
-        name: 'Michael Johnson',
-        email: 'michael.johnson@example.com',
-        phone: '+61 400 123 456',
-        createdAt: '2025-03-20',
-        role: 'Premium'
-    },
-    {
-        key: '4',
-        name: 'Emily Davis',
-        email: 'emily.davis@example.com',
-        phone: '+49 151 2345678',
-        createdAt: '2025-04-05',
-        role: 'Free'
-    },
-    {
-        key: '5',
-        name: 'David Wilson',
-        email: 'david.wilson@example.com',
-        phone: '+33 6 12 34 56 78',
-        createdAt: '2025-05-10',
-        role: 'Premium'
-    }
-];
+// const TableComponent = ({ data }) => {
 
+//     const [deleted] = useDeletedUserMutation()
+//     const navigate = useNavigate()
+//      const {refetch } = useGetAllUserQuery({});
 
-const columns = [
-    {
-        title: 'Name',
-        dataIndex: 'name',
-        render: (text , record) => {
-            return (
-                <div className='flex items-center gap-2'>
-                    <img width={40} height={40} className='rounded-full ring-1' src="https://i.ibb.co.com/25TJLnd/handsome-businessman-suit-glasses-cross-arms-chest-look-removebg-preview-1.png" alt="" />
-                    <p className='text-[14px] font-medium'>{record.name}</p>
-                </div>
-            )
-        },
-    },
-    {
-        title: 'Email',
-        dataIndex: 'email',
-        render: (text) => <div className='flex items-center gap-2'><TfiEmail className='size-4' /><p>{text}</p></div>,
-    },
-    {
-        title: 'Phone',
-        dataIndex: 'phone',
-        render: (text) => <div className='flex items-center gap-2'><BsTelephone className='size-4'/> <p>{text}</p></div>,
-    },
-    {
-        title: 'Joining Date',
-        dataIndex: 'createdAt',
-        render: text => <p>{text}</p>,
-    },
-    {
-        title: 'Subscription',
-        dataIndex: 'role',
-        render: (text) => <p>{text}</p>,
-    },
-    {
-        title: 'Action',
-        render: () =>{
-            return <Button><Link to='/user-managment/45983934384394834'>View Details</Link></Button>
-        }
-    },
-]
+//     const columns = [
+//         {
+//             title: 'User',
+//             dataIndex: 'name',
+//             key: 'name',
+//         },
+//         {
+//             title: 'Email',
+//             dataIndex: 'email',
+//             key: 'email',
+//         },
+//         {
+//             title: 'Address',
+//             dataIndex: 'country',
+//             render: (_, record) => <p>{record?.state}, {record?.country}</p>,
+//         },
+//         {
+//             title: 'Age',
+//             dataIndex: 'age',
+//             render: (_, record) => <p>{record?.age}</p>,
+//         },
+//         {
+//             title: 'create Date',
+//             dataIndex: 'createdAt',
+//             render: (_, record) => <p>{record?.createdAt}</p>,
+//         },
+//         {
+//             title: 'Status',
+//             dataIndex: 'status',
+//             render: (_, record) => <Tag color={record?.status === 'banned' ? 'red' : record?.status === 'approved' ? 'green' : 'blue'}>{record?.status}</Tag>,
+//         },
 
+//         {
+//             title: 'Action',
+//             dataIndex: '',
+//             render: (_, record) => {
+//                 return (
+//                     <div className='flex items-center gap-2.5'>
+//                         <Button><Link to={`/user-managment/${record?._id}`}>View Details</Link></Button>
+//                         <div className='cursor-pointer' onClick={() => removeUserHandler(record?._id)} ><Trash2 className='size-5 text-red-600' /></div>
+//                     </div>
+//                 )
+//             },
+//         },
+//     ];
 
+//     const removeUserHandler = async (id) => {
+//         Swal.fire({
+//             title: "Remove User",
+//             text: "Are you sure to want remove this user?",
+//             icon: "warning",
+//             showCancelButton: true,
+//             confirmButtonColor: "#3085d6",
+//             cancelButtonColor: "#d33",
+//             confirmButtonText: "Yes, remove it!"
+//         }).then(async (result) => {
+//             if (result.isConfirmed) {
+//                 const deleting = await deleted(id).unwrap()
+//                 if (deleting.status === 200) {
+//                     toast.success('user removed successfully')
+//                     refetch()
+//                     navigate('/')
+//                 }
+//             }
+//         });
+//     }
+//     return (
+//         <div>
+//             <Table
+//                 columns={columns}
+//                 dataSource={data}
+//                 rowKey={(record) => record._id || record.id}
+//                 childrenColumnName="antdChildren"
+//                 pagination={false}
+//             />
+//         </div>
 
+//     );
+// };
 
-
-const  TableComponent = () => {
-    return (
-        <Table
-                pagination={false}
-                tableLayout='auto'
-                columns={columns}
-                dataSource={data}
-            />
-    );
-};
-
-export default TableComponent;
+// export default TableComponent;

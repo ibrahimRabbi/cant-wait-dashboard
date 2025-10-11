@@ -6,81 +6,52 @@ import { Input, Select } from 'antd';
 import React from 'react';
 import { BsFilter } from 'react-icons/bs';
 import { TbSearch } from 'react-icons/tb';
-
-
-
-const tableData = [
-  {
-    key: '1',
-    productName: 'Classic Polo Shirt',
-    price: 1200,
-    size: 'M',
-    color: 'Navy Blue',
-    status: 'Pending',
-    orderDate: '2025-08-10',
-  },
-  {
-    key: '2',
-    productName: 'Relax Fit T-Shirt',
-    price: 950,
-    size: 'L',
-    color: 'White',
-    status: 'Shipped',
-    orderDate: '2025-08-09',
-  },
-  {
-    key: '3',
-    productName: 'Formal Pants',
-    price: 1850,
-    size: '32',
-    color: 'Black',
-    status: 'Delivered',
-    orderDate: '2025-08-05',
-  },
-  {
-    key: '4',
-    productName: 'Slim Fit Trousers',
-    price: 1750,
-    size: '34',
-    color: 'Khaki',
-    status: 'Cancelled',
-    orderDate: '2025-08-03',
-  },
-  {
-    key: '5',
-    productName: 'Hooded Sweatshirt',
-    price: 2100,
-    size: 'XL',
-    color: 'Grey',
-    status: 'Delivered',
-    orderDate: '2025-08-01',
-  },
-];
-
-
+import { useGetAllOrdersQuery } from "../../redux/features/order/orderApi";
+import moment from "moment";
 
 
 
 const Order = () => {
 
   const [current, setCurrent] = useState(1);
+  const limit = 10;
+  const [query, setQuery] = useState({ limit: limit, page: current });
   const [isOpen, setOpen] = useState(false)
+  const { data, refetch } = useGetAllOrdersQuery(query)
+  const [orderId, setOrderId] = useState(null)
+
+
   const onChange = page => {
-    console.log(page);
     setCurrent(page);
   };
 
+
+  const statusChange = (value) => {
+    setQuery((prev) => ({
+      ...prev,
+      orderStatus: value,
+    }));
+  }
+
+
+  
   const columns = [
     {
       title: "Product Name",
-      dataIndex: "productName",
-      key: "productName",
+      dataIndex: "name",
+      render: (name, record) => {
+        return <div className="flex items-center gap-2">
+          <img className="w-10 h-10 rounded-full object-cover" src={record?.productId?.image} alt="" />
+          <span>{record?.productId?.title}</span>
+        </div>
+      },
+      key: "name",
     },
     {
       title: "Price",
       dataIndex: "price",
       key: "price",
-      render: (price) => `${price}`,
+      render: (price, record) => `$${record?.productId?.price}`,
     },
     {
       title: "Size",
@@ -90,15 +61,20 @@ const Order = () => {
     {
       title: "Color",
       dataIndex: "color",
+      render: (color) => (
+        <Tag color={color} style={{ width: '30px', height: '30px', borderRadius: '50%' }}>
+          &nbsp;
+        </Tag>
+      ),
       key: "color",
     },
     {
       title: "Status",
-      dataIndex: "status",
+      dataIndex: "orderStatus",
       key: "status",
       render: (status) => {
         let color = "";
-        switch (status.toLowerCase()) {
+        switch (status?.toLowerCase()) {
           case "pending":
             color = "orange";
             break;
@@ -119,13 +95,17 @@ const Order = () => {
     },
     {
       title: "Order Date",
-      dataIndex: "orderDate",
-      key: "orderDate",
+      dataIndex: "createdAt",
+      render: (date) => moment(date).format("MMM Do YYYY"),
+      key: "date",
     },
     {
       title: "Action",
-      render: () => {
-        return <Button onClick={() => setOpen(true)}>Order Detsils</Button>
+      render: (text, record) => {
+        return <Button onClick={() => {
+          setOpen(true)
+          setOrderId(record?._id)
+        }}>Order Detsils</Button>
       }
     },
   ];
@@ -133,26 +113,28 @@ const Order = () => {
   return (
     <div>
       <div className='flex items-center justify-end gap-5'>
-        <Input style={{ padding: '8px',width:'300px' }} prefix={<TbSearch />} placeholder="search here..." />
+        {/* <Input style={{ padding: '8px', width: '300px' }} prefix={<TbSearch />} placeholder="search here..." /> */}
         <Select
-          placeholder="sort By"
+          onChange={statusChange}
+          placeholder="filter by status"
           style={{ width: '300px', height: '40px', }}
           options={[
-            { value: 'jack', label: 'Jack' },
-            { value: 'lucy', label: 'Lucy' },
-            { value: 'Yiminghe', label: 'yiminghe' },
+            { value: 'pending', label: 'pending' },
+            { value: 'confirmed', label: 'confirmed' },
+            { value: 'delivered', label: 'delivered' },
+            { value: 'on-hold', label: 'on hold' },
           ]}
         />
       </div>
       <Table
         style={{ marginTop: '30px' }}
         columns={columns}
-        dataSource={tableData}
+        dataSource={data?.data}
         pagination={false}
         tableLayout="fixed"
       />
       <div className="flex justify-center items-center mt-10">
-        <Pagination current={current} onChange={onChange} total={50} />
+        <Pagination current={current} onChange={onChange} total={data?.meta?.totalData} />
       </div>
       <Modal
         open={isOpen}
@@ -161,7 +143,7 @@ const Order = () => {
         onOk={() => setOpen(false)}
         onCancel={() => setOpen(false)}
       >
-        <OrderModal />
+        <OrderModal refetch={refetch} setOpen={setOpen} id={orderId} />
       </Modal>
     </div>
   );

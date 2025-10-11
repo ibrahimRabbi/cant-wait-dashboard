@@ -2,9 +2,9 @@
 import React, { useRef, useState } from 'react';
 import { BiPlus } from 'react-icons/bi';
 
-const PhotoUploader = ({ title }) => {
+const PhotoUploader = ({ title, setImage, image }) => {
   const fileInputRef = useRef(null);
-  const [preview, setPreview] = useState(null);
+  const [preview, setPreview] = useState(image || null);
 
   const handleCardClick = () => {
     fileInputRef.current?.click(); // trigger hidden file input
@@ -13,6 +13,7 @@ const PhotoUploader = ({ title }) => {
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
+      setImage(file); // pass the selected file to parent component
       const url = URL.createObjectURL(file);
       setPreview(url);
     }

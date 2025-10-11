@@ -1,83 +1,88 @@
-import { Button, Table } from 'antd';
-import React, { useState } from 'react';
-import { Link } from 'react-router';
-import SubscriptionModal from '../../components/ui/SubscriptionModal';
-const columns = [
-    {
-        title: 'Sl. no',
-        dataIndex: 'slNo',
-        key: 'slNo',
-        width: 80,
-    },
-    {
-        title: 'Subscription Name',
-        dataIndex: 'subscriptionName',
-        key: 'subscriptionName',
-        width: 200,
-    },
-    {
-        title: 'Subscription Fee',
-        dataIndex: 'subscriptionFee',
-        key: 'subscriptionFee',
-        width: 150,
-    },
-    {
-        title: 'Validity',
-        dataIndex: 'validity',
-        key: 'validity',
-        width: 120,
-    },
-    {
-        title: 'Action',
-        key: 'action',
-        width: 100,
-        render: () => (
-            <Button
-                type="link"
-                style={{ color: '#ff7a00', padding: 0 }}
-            >
-                Edit
-            </Button>
-        ),
-    },
-];
+import { useState } from "react";
+import { Button, Table } from "antd";
+import SubscriptionModal from "../../components/ui/SubscriptionModal";
+import { useDeleteSubscriptionMutation, useGetAllSubcriptionQuery } from "../../redux/features/subscription/subscriptionApi";
+import Swal from "sweetalert2";
+import toast from "react-hot-toast";
+import { LuTrash2 } from "react-icons/lu";
 
-const data = [
-    {
-        key: '1',
-        slNo: '01',
-        subscriptionName: 'Free Trial',
-        subscriptionFee: '$0.00',
-        validity: '3 Days',
-    },
-    {
-        key: '2',
-        slNo: '02',
-        subscriptionName: 'VIP',
-        subscriptionFee: '$14.99',
-        validity: 'Unlimited',
-    },
-    {
-        key: '3',
-        slNo: '03',
-        subscriptionName: 'Standard',
-        subscriptionFee: '$29.99',
-        validity: 'Unlimited',
-    },
-];
+
+
+
+
 
 const Subscription = () => {
-    const [isOpen,setIsOpen] = useState(false)
+    const [isOpen, setIsOpen] = useState(false)
+    const { data, refetch } = useGetAllSubcriptionQuery()
+    const [deleting] = useDeleteSubscriptionMutation()
+
+    const deletehandler = async (id) => {
+        try {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Yes, delete it!"
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    const deleted = await deleting(id).unwrap()
+                    if (deleted.status === 200) {
+                        refetch()
+                        toast.success(deleted?.message || 'subscription deleted')
+                    }
+                }
+            });
+
+        } catch (err) {
+            toast.error(err?.data?.message || 'faild to delete subscription')
+        }
+    }
+
+
+    const columns = [
+        {
+            title: 'Sl. no',
+            dataIndex: 'slNo',
+            render: (_, __, index) => index + 1,
+        },
+        {
+            title: 'Plan Type',
+            dataIndex: 'planType',
+            key: 'planType',
+        },
+        {
+            title: 'Subscription Fee',
+            dataIndex: 'price',
+            key: 'price',
+            render: (text) => `$${text}`,
+        },
+        {
+            title: 'Validity',
+            dataIndex: 'durationType',
+            render: (text) => `${text}`,
+        },
+        {
+            title: 'Action',
+            key: 'action',
+            width: 100,
+            render: (_, record) => (
+                <button onClick={() => deletehandler(record?._id)}><LuTrash2 className='size-5 text-red-500 cursor-pointer' /></button>
+            ),
+        },
+    ];
 
     return (
         <div>
             <div className="flex items-center justify-between mb-5 mt-5">
                 <p className="text-xl">All Subscription</p>
-                <Button onClick={()=>setIsOpen(true)} style={{backgroundColor:'#C27F30',color:'white'}}>Create Subscription</Button>
+                <Button onClick={() => setIsOpen(true)} style={{ backgroundColor: '#C27F30', color: 'white' }}>Create Subscription</Button>
             </div>
             <Table
                 columns={columns}
-                dataSource={data}
+                dataSource={data?.data}
                 pagination={false}
                 size="middle"
                 style={{
@@ -85,7 +90,8 @@ const Subscription = () => {
                 }}
                 rowClassName={() => 'subscription-row'}
             />
-            <SubscriptionModal isOpen={isOpen} setIsOpen={setIsOpen}/>
+
+            <SubscriptionModal refetch={refetch} isOpen={isOpen} setIsOpen={setIsOpen} />
         </div>
     );
 };

@@ -1,6 +1,11 @@
 import { Button, DatePicker, Form, Input, InputNumber, Select, TimePicker } from 'antd';
 import TextArea from 'antd/es/input/TextArea';
 import PhotoUploader from '../../components/ImageUploader';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import toast from 'react-hot-toast';
+import { useCreateEventMutation } from '../../redux/features/bookEvent/bookEventApi';
+import { socket } from '../../lib/socket';
 
 
 
@@ -8,9 +13,48 @@ const CreateEvent = () => {
 
 
     const format = 'HH:mm';
+    const [image, setImage] = useState(null);
+    const navigate = useNavigate();
+    const [createEvent] = useCreateEventMutation();
 
-    const onFinish = values => {
-        console.log('Success:', values);
+    const onFinish = async (values) => {
+
+        const data = {
+            ...values,
+            date: values?.date?.format('YYYY-MM-DD'),
+            start_time: values?.start_time?.format('HH:mm')
+        }
+
+        const formData = new FormData();
+
+        try {
+            if (image === null) {
+                toast.error('Please add a product image');
+            } else {
+
+                formData.append('data', JSON.stringify(data));
+                formData.append('file', image);
+
+                const adding = await createEvent(formData).unwrap();
+
+                if (adding?.status === 200) {
+                    toast.success(adding?.message || 'Product added successfully');
+                    navigate('/events/all-events');
+
+                    const notificationData = {
+                        userId: "all",
+                        title: "New Event Announced 🎉",
+                        message: "A new event has just been announced!",
+                        link: "/event",
+                        isRead: false,
+                    };
+
+                    socket.emit('send_Notification', notificationData)
+                }
+            }
+        } catch (error) {
+            toast.error(error?.data?.message || 'failed to add product');
+        }
     };
 
     const onFinishFailed = errorInfo => {
@@ -22,8 +66,8 @@ const CreateEvent = () => {
     };
 
     const onDateChange = (date, dateString) => {
-  console.log(date, dateString);
-};
+        console.log(date, dateString);
+    };
 
     return (
         <div className='p-4 bg-[white] shadow-xl'>
@@ -43,32 +87,35 @@ const CreateEvent = () => {
                         style={{ width: '50%' }}
                         rules={[{ required: true, message: 'event name is required' }]}
                     >
-                    <Input placeholder='type product name...' style={{ padding: '8px', width: '100%' }} />
+                        <Input placeholder='type product name...' style={{ padding: '8px', width: '100%' }} />
                     </Form.Item>
 
                     <Form.Item
-                        label="Gender Category"
-                        name="gender"
+                        label="Member Type"
+                        name="memberType"
                         style={{ width: '50%' }}
                         rules={[{ required: true, message: 'Please select gender category' }]}
                     >
                         <Select
-                           placeholder='select member type'
-                            style={{ height: '40px', width: '100%' }}
+                            mode="multiple"
+                            allowClear
+                            style={{ width: '100%' }}
+                            placeholder="Please select"
                             onChange={handleChange}
                             options={[
-                                { value: 'VIP', label: 'VIP' },
-                                { value: 'Premium', label: 'Premium' },
-                                { value: 'Standard', label: 'Standard' },
+                                { value: 'premium', label: 'Premium' },
+                                { value: 'standard', label: 'Standard' },
+                                { value: 'trial', label: 'Free trail' },
                             ]}
                         />
+
                     </Form.Item>
 
                 </div>
 
                 <Form.Item
                     label="Description"
-                    name="descriptioin"
+                    name="description"
                     style={{ width: '100%', marginTop: '10px' }}
                     rules={[{ required: true, message: 'describe here about event...' }]}
                 >
@@ -95,11 +142,11 @@ const CreateEvent = () => {
 
                     <Form.Item
                         label="Capacity"
-                        name="capacity"
+                        name="availableSeats"
                         style={{ width: '100%' }}
                         rules={[{ required: true, message: 'Please input your username!' }]}
                     >
-                       <InputNumber placeholder='type capacity number' min={1} max={10000} style={{ width: '100%', height: '40px' }} />
+                        <InputNumber placeholder='type capacity number' min={1} max={10000} style={{ width: '100%', height: '40px' }} />
                     </Form.Item>
                 </div>
 
@@ -110,21 +157,21 @@ const CreateEvent = () => {
                         style={{ width: '100%' }}
                         rules={[{ required: true, message: 'event date is required' }]}
                     >
-                        <DatePicker onChange={onDateChange} style={{ padding: '8px',width:'100%'}} />
+                        <DatePicker onChange={onDateChange} style={{ padding: '8px', width: '100%' }} />
                     </Form.Item>
 
                     <Form.Item
                         label="Event Time"
-                        name="time"
+                        name="start_time"
                         style={{ width: '100%' }}
                         rules={[{ required: true, message: 'event time is required' }]}
                     >
-                       <TimePicker format={format}  style={{padding:'8px', width:'100%'}}/>
+                        <TimePicker format={format} style={{ padding: '8px', width: '100%' }} />
                     </Form.Item>
                 </div>
 
                 <div className='mt-8'>
-                    <PhotoUploader title='Attatch product photo' />
+                    <PhotoUploader setImage={setImage} title='Attatch Event photo' />
                 </div>
                 <hr className='mt-12 text-gray-300' />
                 <div className='flex gap-4 justify-end items-center mt-6'>

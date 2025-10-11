@@ -4,12 +4,10 @@ import Home from "./app/home/Home";
 import UserManagment from "./app/userManagment/UserManagment";
 import Details from "./app/userManagment/Details";
 import ApprovedUser from "./app/userManagment/ApprovedUser";
-import PandingUser from "./app/userManagment/PandingUser";
 import ContentModarator from "./app/contentModaration/ContentModarator";
 import ImageReport from "./app/contentModaration/image-Report/ImageReport";
 import ChatReport from "./app/contentModaration/chat-Report/ChatReport";
 import ImageReportView from "./app/contentModaration/image-Report/ImageReportView";
-import ReportDetails from "./app/contentModaration/image-Report/ReportDetails";
 import ChatReportView from "./app/contentModaration/chat-Report/ChatReportView";
 import Subscriber from "./app/subcription/Subscriber";
 import Subscription from "./app/subcription/Subscription";
@@ -27,14 +25,26 @@ import Settings from "./app/settings/Settings";
 import PersonalInfo from "./app/settings/PersonalInfo";
 import ChangePassword from "./app/settings/ChangePassword";
 import Daynamic from "./app/settings/Daynamic";
+import BannedUser from "./app/userManagment/BannedUser";
+import PendingUser from "./app/userManagment/PandingUser";
+import UpdateProductForm from "./app/shop/UpdateProductForm";
+import Event from "./app/Event/Event";
+import BookEvent from "./app/Event/BookEvent";
+import AllEvent from "./app/Event/AllEvent";
+import UpdateEventForm from "./app/Event/UpdateEvent";
+import SubscriptionLayout from "./app/subcription/SubscriptionLayout";
+import Review from "./app/review/Review";
+import ReviewDetails from "./app/review/ReviewDetails";
+import ProtectRoute from "./lib/ProtectRoute";
+import SignIn from "./app/auth/SignIn";
 
 
 
 export const router = createBrowserRouter([
     {
         path: '/',
-        element: <Layout />,
-        errorElement: <p>something went wrong</p>,
+        element: <ProtectRoute><Layout/></ProtectRoute>,
+        //errorElement: <p>something went wrong</p>,
         children: [
             {
                 index: true,
@@ -50,7 +60,11 @@ export const router = createBrowserRouter([
                     },
                     {
                         path: 'pending-user',
-                        element: <PandingUser />
+                        element: <PendingUser/>
+                    },
+                    {
+                        path: 'banned-user',
+                        element: <BannedUser/>
                     },
 
                 ]
@@ -76,19 +90,8 @@ export const router = createBrowserRouter([
             },
 
             {
-                path: '/content-modaration/image-reports',
-                element: '',
-                children: [
-                    {
-                        index: true,
-                        element: <ImageReportView />
-                    },
-                    {
-                        path: ':reportNo',
-                        element: <ReportDetails />
-                    },
-
-                ]
+                path: '/content-modaration/image-report/:reportId',
+                element: <ImageReportView />,
             },
             {
                 path: '/content-modaration/chat-reports',
@@ -98,21 +101,30 @@ export const router = createBrowserRouter([
                         index: true,
                         element: <ChatReportView />
                     },
-                    {
-                        path: ':reportNo',
-                        element: <ReportDetails />
-                    },
+                    // {
+                    //     path: ':reportNo',
+                    //     element: <ReportDetails />
+                    // },
 
                 ]
 
             },
             {
-                path: '/subscriber',
-                element: <Subscriber />
-            },
-            {
                 path: '/subscription',
-                element: <Subscription />
+                element: <SubscriptionLayout />,
+                children: [
+                    {
+                        index: true,
+                        element: <Subscriber />
+                    },
+                    {
+                        path:'available-subscription',
+                        element:<Subscription/>
+                    }
+                
+                ]
+                    
+
             },
             {
                 path: '/shop',
@@ -133,8 +145,26 @@ export const router = createBrowserRouter([
                 element: <AddProductForm />
             },
             {
+                path: '/update-product/:id',
+                element: <UpdateProductForm/>
+            },
+            {
                 path: '/events',
-                element: <EventTable />
+                element: <Event/>,
+                children: [
+                    {
+                        index: true,
+                        element: <BookEvent/>
+                    },
+                    {
+                        path: 'all-events',
+                        element: <AllEvent />
+                    }
+                ]
+            },
+             {
+                path: '/update-event/:id',
+                element: <UpdateEventForm/>
             },
             {
                 path: '/create-event',
@@ -159,6 +189,14 @@ export const router = createBrowserRouter([
                 element:<CreateAnnouncement/>
             },
             {
+                path:'/reviews',
+                element : <Review/>
+            },
+            {
+                path:'/reviews/:id',
+                element : <ReviewDetails/>
+            },
+            {
                 path:'/settings',
                 children:[
                     {
@@ -180,6 +218,10 @@ export const router = createBrowserRouter([
                 ]
             },
 
-        ]
+        ],
+    },
+    {
+        path:'/log-in',
+        element:<SignIn/>
     }
 ])

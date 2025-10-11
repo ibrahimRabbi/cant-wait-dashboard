@@ -1,17 +1,12 @@
-import React, { useState } from 'react';
-import TableComponent from '../../components/TableComponent';
-import { Pagination } from 'antd';
+import CommonComponent from './CommonComponent';
 
-const PandingUser = () => {
-    const [current,setCurrent] = useState(1)
+const PendingUser = () => {
     return (
-       <div className='mt-12'>
-                <TableComponent/>
-                <div className='mt-12 flex justify-center items-center'>
-                    <Pagination current={current} onChange={page => setCurrent(page)} total={50} />
-                </div>
-            </div>
+        <div>
+            <CommonComponent status='pending' />
+        </div>
     );
 };
 
-export default PandingUser;
+export default PendingUser;
+

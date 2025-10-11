@@ -1,13 +1,126 @@
 import { Button, Form, Input, InputNumber, Select } from 'antd';
 import TextArea from 'antd/es/input/TextArea';
 import PhotoUploader from '../../components/ImageUploader';
+import { useState } from 'react';
+import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router';
+import { useAddProductMutation } from '../../redux/features/shop/shopApi';
+import ColorPrefarence from './components/ColorPreferance';
+import SizePrefarence from './components/SizePreferance';
+
+
+
+
+const tagsOptions = [
+  // Audience Type
+  { label: 'Men', value: 'Men' },
+  { label: 'Women', value: 'Women' },
+  { label: 'Kids', value: 'Kids' },
+  { label: 'Baby', value: 'Baby' },
+
+  // Men's Fashion Styles
+  { label: 'Men Casual', value: 'Men Casual' },
+  { label: 'Men Formal', value: 'Men Formal' },
+  { label: 'Men Street Style', value: 'Men Street Style' },
+  { label: 'Men Sportswear', value: 'Men Sportswear' },
+  { label: 'Men Party Wear', value: 'Men Party Wear' },
+  { label: 'Men Lounge Wear', value: 'Men Lounge Wear' },
+  { label: 'Men Ethnic', value: 'Men Ethnic' },
+
+  // Women's Fashion Styles
+  { label: 'Women Casual', value: 'Women Casual' },
+  { label: 'Women Formal', value: 'Women Formal' },
+  { label: 'Women Party Wear', value: 'Women Party Wear' },
+  { label: 'Women Street Style', value: 'Women Street Style' },
+  { label: 'Women Sportswear', value: 'Women Sportswear' },
+  { label: 'Women Lounge Wear', value: 'Women Lounge Wear' },
+  { label: 'Women Ethnic', value: 'Women Ethnic' },
+
+  // Kids Fashion Styles
+  { label: 'Kids Casual', value: 'Kids Casual' },
+  { label: 'Kids Party Wear', value: 'Kids Party Wear' },
+  { label: 'Kids Sportswear', value: 'Kids Sportswear' },
+  { label: 'Kids Ethnic', value: 'Kids Ethnic' },
+
+  // Baby Fashion Styles
+  { label: 'Baby Casual', value: 'Baby Casual' },
+  { label: 'Baby Party Wear', value: 'Baby Party Wear' },
+  { label: 'Baby Sleepwear', value: 'Baby Sleepwear' },
+  { label: 'Baby Ethnic', value: 'Baby Ethnic' },
+
+  // Footwear Categories
+  { label: 'Men Shoes', value: 'Men Shoes' },
+  { label: 'Women Shoes', value: 'Women Shoes' },
+  { label: 'Kids Shoes', value: 'Kids Shoes' },
+  { label: 'Baby Shoes', value: 'Baby Shoes' },
+  { label: 'Men Sneakers', value: 'Men Sneakers' },
+  { label: 'Women Heels', value: 'Women Heels' },
+  { label: 'Kids Sandals', value: 'Kids Sandals' },
+
+  // Accessories
+  { label: 'Men Bags', value: 'Men Bags' },
+  { label: 'Women Bags', value: 'Women Bags' },
+  { label: 'Men Watches', value: 'Men Watches' },
+  { label: 'Women Watches', value: 'Women Watches' },
+  { label: 'Men Sunglasses', value: 'Men Sunglasses' },
+  { label: 'Women Sunglasses', value: 'Women Sunglasses' },
+  { label: 'Jewelry', value: 'Jewelry' },
+
+  // Electronics / Gadgets
+  { label: 'Smartphones', value: 'Smartphones' },
+  { label: 'Laptops', value: 'Laptops' },
+  { label: 'Headphones', value: 'Headphones' },
+  { label: 'Smartwatches', value: 'Smartwatches' },
+
+  // Home & Living
+  { label: 'Furniture', value: 'Furniture' },
+  { label: 'Decor', value: 'Decor' },
+  { label: 'Kitchenware', value: 'Kitchenware' },
+
+  // Sports & Outdoors
+  { label: 'Sports Equipment', value: 'Sports Equipment' },
+  { label: 'Outdoor Gear', value: 'Outdoor Gear' },
+];
+
 
 
 
 const AddProductForm = () => {
 
-    const onFinish = values => {
-        console.log('Success:', values);
+    const [colors, setColors] = useState([]);
+    const [size, setSize] = useState([]);
+    const [image, setImage] = useState(null);
+    const navigate = useNavigate();
+    const [addProduct] = useAddProductMutation();
+
+
+
+    const onFinish = async (values) => {
+
+        const formData = new FormData();
+
+        try {
+            if (colors.length === 0 || size.length === 0) {
+                toast.error('Please add color and size preferences');
+            } else if (image === null) {
+                toast.error('Please add a product image');
+            } else {
+                values.colors = colors;
+                values.sizes = size;
+
+                formData.append('data', JSON.stringify(values));
+                formData.append('file', image);
+
+                const adding = await addProduct(formData).unwrap();
+
+                if (adding?.status === 200) {
+                    toast.success(adding?.message || 'Product added successfully');
+                    navigate('/shop');
+                }
+            }
+        } catch (error) {
+            toast.error(error?.data?.message || 'failed to add product');
+        }
     };
 
     const onFinishFailed = errorInfo => {
@@ -18,7 +131,7 @@ const AddProductForm = () => {
         console.log(`selected ${value}`);
     };
 
-    
+
 
     return (
         <div className='p-10 bg-[white] shadow-xl'>
@@ -30,11 +143,11 @@ const AddProductForm = () => {
                 autoComplete="off"
             >
 
-                <div className='flex items-center gap-8'>
+                <div className='grid grid-cols-3 gap-6'>
                     <Form.Item
                         label="Product Title"
                         name="title"
-                        style={{ width: '50%' }}
+
                         rules={[{ required: true, message: 'Please input your username!' }]}
                     >
                         <Input placeholder='type product name...' style={{ padding: '8px', width: '100%' }} />
@@ -43,7 +156,7 @@ const AddProductForm = () => {
                     <Form.Item
                         label="Gender Category"
                         name="gender"
-                        style={{ width: '50%' }}
+
                         rules={[{ required: true, message: 'Please select gender category' }]}
                     >
                         <Select
@@ -58,18 +171,7 @@ const AddProductForm = () => {
                         />
                     </Form.Item>
 
-                </div>
 
-                <Form.Item
-                    label="Description"
-                    name="descriptioin"
-                    style={{ width: '100%', marginTop: '10px' }}
-                    rules={[{ required: true, message: 'Please input your description' }]}
-                >
-                    <TextArea rows={7} placeholder='type product name...' style={{ padding: '8px', width: '100%' }} />
-                </Form.Item>
-
-                <div className='grid grid-cols-3 gap-6 mt-10'>
                     <Form.Item
                         label="Price ($)"
                         name="price"
@@ -78,32 +180,68 @@ const AddProductForm = () => {
                     >
                         <InputNumber min={1} max={10000} defaultValue={150} style={{ width: '100%', height: '40px' }} />
                     </Form.Item>
+
+                </div>
+
+                <Form.Item
+                    label="Description"
+                    name="description"
+                    style={{ width: '100%', marginTop: '10px' }}
+                    rules={[{ required: true, message: 'Please input your description' }]}
+                >
+                    <TextArea rows={7} placeholder='type product name...' style={{ padding: '8px', width: '100%' }} />
+                </Form.Item>
+
+                <div className='grid grid-cols-3 gap-6 mt-10'>
                     <Form.Item
-                        label="color"
-                        name="color"
+                        label="colors"
+                        name="colors"
                         style={{ width: '100%' }}
-                        rules={[{ required: true, message: 'Please input your username!' }]}
+                    //  rules={[{ required: true, message: 'Please input your username!' }]}
                     >
-                        <Input placeholder='type product name...' style={{ padding: '8px' }} />
+                        <ColorPrefarence colors={colors} setColors={setColors} />
                     </Form.Item>
 
                     <Form.Item
                         label="size"
-                        name="size"
+                        name="sizes"
                         style={{ width: '100%' }}
-                        rules={[{ required: true, message: 'Please input your username!' }]}
+                    // rules={[{ required: true, message: 'Please input your username!' }]}
                     >
-                        <Input placeholder='type product name...' style={{ padding: '8px' }} />
+                        <SizePrefarence size={size} setSize={setSize} />
+                    </Form.Item>
+
+                    <Form.Item
+                        label="Tags"
+                        name="tags"
+                        style={{ width: '100%' }}
+                        rules={[{ required: true, message: 'Please select product tags' }]}
+                    >
+                        <Select
+                            mode="multiple"
+                            allowClear
+                            style={{ width: '100%' }}
+                            placeholder="Please select"
+                            onChange={handleChange}
+                            options={tagsOptions}
+                        />
+
                     </Form.Item>
                 </div>
 
-                <div className='mt-8'>
-                    <PhotoUploader title='Attatch product photo' />
-                </div>
+                {/* <Form.Item
+                    label="image"
+                    name="image"
+                    style={{ width: '100%', marginTop: '10px' }}
+                    // rules={[{ required: true, message: 'image is required' }]}
+                > */}
+                <PhotoUploader setImage={setImage} title='Attatch product photo' />
+                {/* </Form.Item> */}
+
                 <hr className='mt-12 text-gray-300' />
                 <div className='flex gap-4 justify-end items-center mt-6'>
-                    <button className='px-8 py-2 border border-gray-400 hover:bg-gray-100 rounded-4xl text-base'>Cancel</button>
-                    <button type='submit' className='px-10 py-2 rounded-4xl bg-[#C27F30] hover:bg-[#b87325] text-white text-base'>Publish</button>
+                    <button className='px-8 py-2 border border-gray-400 hover:bg-gray-100 rounded-4xl text-base cursor-pointer'>Cancel</button>
+                    <button type='submit' className='px-10 py-2 rounded-4xl bg-[#C27F30] hover:bg-[#b87325] text-white text-base cursor-pointer'>Publish</button>
                 </div>
             </Form>
         </div>

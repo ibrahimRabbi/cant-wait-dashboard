@@ -1,0 +1,9 @@
+.Signin {
+  background-image: linear-gradient(
+      rgba(0, 0, 0, 0.349),
+      rgba(0, 0, 0, 0.329)
+    ),
+    url('../../../public/auth.png');
+  background-size: cover;  
+  background-position: center;  
+}

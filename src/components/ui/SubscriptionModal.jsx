@@ -1,7 +1,7 @@
 import { Button, Modal } from 'antd';
 import EditSubscriptionForm from '../SubscriptionForm';
 
-const SubscriptionModal = ({ isOpen, setIsOpen }) => {
+const SubscriptionModal = ({ isOpen, setIsOpen, refetch }) => {
   const handleOk = () => {
     setIsOpen(false);
   };
@@ -18,7 +18,7 @@ const SubscriptionModal = ({ isOpen, setIsOpen }) => {
       onCancel={handleCancel}
       onOk={handleOk}
     >
-      <EditSubscriptionForm/>
+      <EditSubscriptionForm refetch={refetch} setOpen={setIsOpen}/>
     </Modal>
   );
 };

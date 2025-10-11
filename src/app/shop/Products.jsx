@@ -3,236 +3,167 @@ import { PlusOutlined } from '@ant-design/icons';
 import { LuTrash2 } from 'react-icons/lu';
 import { CiEdit } from 'react-icons/ci';
 import { Link } from 'react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useDeleteProductMutation, useGetProductsQuery } from '../../redux/features/shop/shopApi';
 
-const columns = [
-    {
-        title: 'Sl. no.',
-        dataIndex: 'slNo',
-        key: 'slNo',
-        align: 'left',
-    },
-    {
-        title: 'Product',
-        dataIndex: 'product',
-        key: 'product',
-        render: (text, record) => (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <Avatar
-                    src={record.image}
-                    size={40}
-                    style={{
-                        backgroundColor: record.backgroundColor,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                    }}
-                />
-                <span>{text}</span>
-            </div>
-        ),
-    },
-    {
-        title: 'Create Date',
-        dataIndex: 'createDate',
-        key: 'createDate',
+import toast from 'react-hot-toast';
+import Swal from 'sweetalert2';
 
-    },
-    {
-        title: 'Color',
-        dataIndex: 'color',
-        key: 'color',
-
-    },
-    {
-        title: 'Size',
-        dataIndex: 'size',
-        key: 'size',
-
-    },
-    {
-        title: 'Gender',
-        dataIndex: 'gender',
-        key: 'gender',
-
-    },
-    {
-        title: 'Price',
-        dataIndex: 'price',
-        key: 'price',
-
-    },
-    {
-        title: 'Description',
-        dataIndex: 'description',
-        key: 'description',
-        render: (text) => (
-            <div style={{
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis'
-            }}>
-                {text}
-            </div>
-        ),
-    },
-    {
-        title: 'Action',
-        render: () => (
-            <div className='flex items-center gap-4'>
-                <button><LuTrash2 className='size-5 text-red-500 cursor-pointer' /></button>
-                <button><CiEdit className='size-5 cursor-pointer' /></button>
-            </div>
-        ),
-    },
-]
-
-
-const data = [
-    {
-        key: '1',
-        slNo: '#1233',
-        product: 'Men Watch',
-        createDate: '12/04/24',
-        color: 'Golden',
-        size: 'S, M, L, XL, XXL',
-        gender: 'Male',
-        price: '$ 210.00',
-        description: 'A luxurious Watch for the...',
-        backgroundColor: '#8B4513',
-        image: 'https://i.ibb.co.com/zXwgMGR/469485458-1113580023892362-4640270459255473691-n.jpg',
-    },
-    {
-        key: '2',
-        slNo: '#1233',
-        product: 'Leather Bag',
-        createDate: '12/04/24',
-        color: 'Black',
-        size: 'S, M, L',
-        gender: 'Female',
-        price: '$ 210.00',
-        description: 'A luxurious Leather Bag...',
-        backgroundColor: '#654321',
-        image: 'https://i.ibb.co.com/zXwgMGR/469485458-1113580023892362-4640270459255473691-n.jpg',
-    },
-    {
-        key: '3',
-        slNo: '#1233',
-        product: 'White Lili Flower',
-        createDate: '12/04/24',
-        color: 'White',
-        size: '------',
-        gender: 'Both',
-        price: '$ 210.00',
-        description: 'A luxurious White Lili Fl...',
-        backgroundColor: '#90EE90',
-        image: 'https://i.ibb.co.com/zXwgMGR/469485458-1113580023892362-4640270459255473691-n.jpg',
-    },
-    {
-        key: '4',
-        slNo: '#1233',
-        product: 'Men Watch',
-        createDate: '12/04/24',
-        color: 'Golden',
-        size: 'S, M, L, XL, XXL',
-        gender: 'Male',
-        price: '$ 210.00',
-        description: 'A luxurious Watch for the...',
-        backgroundColor: '#8B4513',
-        image: 'https://i.ibb.co.com/zXwgMGR/469485458-1113580023892362-4640270459255473691-n.jpg',
-    },
-    {
-        key: '5',
-        slNo: '#1233',
-        product: 'Leather Bag',
-        createDate: '12/04/24',
-        color: 'Black',
-        size: 'S, M, L',
-        gender: 'Female',
-        price: '$ 210.00',
-        description: 'A luxurious Leather Bag...',
-        backgroundColor: '#654321',
-        image: 'https://i.ibb.co.com/zXwgMGR/469485458-1113580023892362-4640270459255473691-n.jpg',
-    },
-    {
-        key: '6',
-        slNo: '#1233',
-        product: 'White Lili Flower',
-        createDate: '12/04/24',
-        color: 'White',
-        size: '------',
-        gender: 'Both',
-        price: '$ 210.00',
-        description: 'A luxurious White Lili Fl...',
-        backgroundColor: '#90EE90',
-        image: 'https://i.ibb.co.com/zXwgMGR/469485458-1113580023892362-4640270459255473691-n.jpg',
-    },
-    {
-        key: '7',
-        slNo: '#1233',
-        product: 'Men Watch',
-        createDate: '12/04/24',
-        color: 'Golden',
-        size: 'S, M, L, XL, XXL',
-        gender: 'Male',
-        price: '$ 210.00',
-        description: 'A luxurious Watch for the...',
-        backgroundColor: '#8B4513',
-        image: 'https://i.ibb.co.com/zXwgMGR/469485458-1113580023892362-4640270459255473691-n.jpg',
-    },
-    {
-        key: '8',
-        slNo: '#1233',
-        product: 'Leather bag',
-        createDate: '12/04/24',
-        color: 'Black',
-        size: 'S, M, L',
-        gender: 'Female',
-        price: '$ 210.00',
-        description: 'A luxurious Leather Bag...',
-        backgroundColor: '#654321',
-        image: 'https://i.ibb.co.com/zXwgMGR/469485458-1113580023892362-4640270459255473691-n.jpg',
-    },
-    {
-        key: '9',
-        slNo: '#1233',
-        product: 'White Lili Flower',
-        createDate: '12/04/24',
-        color: 'White',
-        size: '------',
-        gender: 'Both',
-        price: '$ 210.00',
-        description: 'A luxurious White Lili Fl...',
-        backgroundColor: '#90EE90',
-        image: 'https://i.ibb.co.com/zXwgMGR/469485458-1113580023892362-4640270459255473691-n.jpg',
-    },
-];
 
 
 
 export default function ProductTable() {
 
-    const [current, setCurrent] = useState(3);
+    const [current, setCurrent] = useState(1);
+    const limit = 5;
+    const { data, refetch } = useGetProductsQuery({ limit, page: current });
+    const [deleting] = useDeleteProductMutation()
+
+
+
+    const deletehandler = async (id) => {
+        try {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Yes, delete it!"
+            }).then( async(result) => {
+                if (result.isConfirmed) {
+                    const deleted = await deleting(id).unwrap()
+                    if (deleted.status === 200) {
+                        refetch()
+                        toast.success(deleted?.message || 'product deleted')
+                    }
+                }
+            });
+
+        } catch (err) {
+            toast.error(err?.data?.message || 'faild to delete product')
+        }
+    }
+
     const onChange = page => {
-        console.log(page);
         setCurrent(page);
     };
+
+    const columns = [
+        {
+            title: 'Sl. no.',
+            dataIndex: 'slNo',
+            render: (_, text, index) => {
+                return <p>{index + 1}</p>
+            }
+        },
+        {
+            title: 'Product',
+            dataIndex: 'title',
+            key: 'product',
+            render: (text, record) => (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <Avatar
+                        src={record.image}
+                        size={40}
+                        style={{
+                            backgroundColor: record.backgroundColor,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                        }}
+                    />
+                    <span>{text}</span>
+                </div>
+            ),
+        },
+        {
+            title: 'Color',
+            dataIndex: 'colors',
+            render: (colors) => (
+                <>
+                    {colors.map((color, index) => (
+                        <Tag color={'green'} key={index} style={{ border: '1px', borderColor: 'gray', borderRadius: '4px' }}>{color}</Tag>
+
+                    ))}
+                </>
+            ),
+        },
+        {
+            title: 'Size',
+            dataIndex: 'sizes',
+            render: (sizes) => (
+                <>
+                    {sizes.map((color, index) => (
+                        <Tag color={'blue-inverse'} key={index} style={{ borderRadius: '4px' }}>{color}</Tag>
+
+                    ))}
+                </>
+            ),
+
+        },
+        {
+            title: 'Gender',
+            dataIndex: 'gender',
+            key: 'gender',
+
+        },
+        {
+            title: 'Price',
+            dataIndex: 'price',
+            render: (price) => (
+                <>
+                    <span>${price}</span>
+                </>
+            ),
+        },
+        // {
+        //     title: 'Description',
+        //     dataIndex: 'description',
+        //     key: 'description',
+        //     render: (text) => (
+        //         <div style={{
+        //             whiteSpace: 'nowrap',
+        //             overflow: 'hidden',
+        //             textOverflow: 'ellipsis'
+        //         }}>
+        //             {text}
+        //         </div>
+        //     ),
+        // },
+        {
+            title: 'Action',
+            render: (text, record) => (
+                <div className='flex items-center gap-4'>
+                    <button onClick={() => deletehandler(record?._id)}><LuTrash2 className='size-5 text-red-500 cursor-pointer' /></button>
+                    <Link to={`/update-product/${record?._id}`}><CiEdit className='size-5 cursor-pointer' /></Link>
+                </div>
+            ),
+        },
+    ]
+
+    useEffect(() => {
+        refetch()
+    }, [current, refetch])
+
 
     return (
         <div>
             <div className="flex justify-between items-center mb-8">
                 <h2 className="m-0 text-lg font-semibold text-gray-800">All Product</h2>
-                <Button type="primary" icon={<PlusOutlined />} style={{ backgroundColor: '#C27F30' }}><Link to='/add-product'>Add Product</Link></Button>
+                <Link to='/add-product'><Button type="primary" icon={<PlusOutlined />} style={{ backgroundColor: '#C27F30' }}>Add Product</Button></Link>
+               
             </div>
 
             <Table
                 columns={columns}
-                dataSource={data}
+                dataSource={data?.data}
                 pagination={false}
             />
 
             <div className='mt-10 flex justify-center items-center'>
-                <Pagination current={current} onChange={onChange} total={50} />
+                <Pagination current={current} onChange={onChange} total={data?.meta?.totalData} />
             </div>
         </div>
 
