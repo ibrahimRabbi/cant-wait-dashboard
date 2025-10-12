@@ -37,6 +37,9 @@ import Review from "./app/review/Review";
 import ReviewDetails from "./app/review/ReviewDetails";
 import ProtectRoute from "./lib/ProtectRoute";
 import SignIn from "./app/auth/SignIn";
+import ForgetPassword from "./app/auth/ForgetPassword";
+import VerifyOtp from "./app/auth/VerifyOtp";
+import ResetPassword from "./app/auth/ResetPasswprd";
 
 
 
@@ -223,5 +226,17 @@ export const router = createBrowserRouter([
     {
         path:'/log-in',
         element:<SignIn/>
+    },
+    {
+        path:'/forget-password',
+        element:<ForgetPassword/>
+    },
+    {
+        path:'/verify',
+        element:<VerifyOtp/>
+    },
+    {
+        path:'/reset-password',
+        element:<ResetPassword/>
     }
 ])

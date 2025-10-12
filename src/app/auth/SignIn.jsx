@@ -62,8 +62,8 @@ const SignIn = () => {
 
                         <Form.Item name="remember" valuePropName="checked" label={null}>
                             <div className='flex items-center justify-between'>
-                                <Checkbox style={{ color: 'white' }}>Remember me</Checkbox>
-                                <Link className='underline text-white' to='/'>Forget password?</Link>
+                                
+                                <Link className='underline text-white' to='/forget-password'>Forget password?</Link>
                             </div>
                         </Form.Item>
 
